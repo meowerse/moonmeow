@@ -50,7 +50,7 @@ Conventions for adding to the suite live in `android_test_setup.md`.
 
 **The real hole is instrumented tests: `app/src/androidTest` does not exist — zero.**
 Anything decoder-, surface-, or device-specific is verified only by hand on a real
-phone today. That is what rule 5 in `CLAUDE.md` section 5 exists to compensate for.
+phone today. That is what rule 5 in `CLAUDE.md` section 5 (runtime verification) exists to compensate for.
 
 So: treat the JVM suite as a safety net that already works and must stay green —
 never delete a failing inherited test to get a green gate. Our own code is held to a
@@ -68,4 +68,4 @@ Ordered by what is actually uncovered, not by what sounds important:
 4. **Preference parsing and migration** — `OverlayPreferencesTest` covers the overlay
    subset; everything else is uncovered (inherited snapshot: `DefaultsMigrationTest` has
    since been added).
-5. **Anything in `meow/`** — covered by rule 1 above, listed here for completeness.
+5. **Anything in `meow/`** — covered by rule 1 in `CLAUDE.md` section 5, listed here for completeness.

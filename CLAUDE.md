@@ -1,13 +1,12 @@
 # moonmeow - agent rules
 
 Android streaming client. Fork of **ClassicOldSong/moonlight-android** (Artemis), branch
-`moonlight-noir`. Companion host: `sunmeow`. Read this before your first edit.
-`AGENTS.md` is a pointer to this file. Section numbers are cited from `ci.yml`,
-`build.gradle` and `TOUCHPOINTS.md`; keep them stable.
+`moonlight-noir`. Companion host: `sunmeow`. `AGENTS.md` points here. Section numbers are
+cited from code, `ci.yml` and `TOUCHPOINTS.md`; keep them stable.
 
 Reference docs (read when the task needs them):
-- `docs/meow/fork-rationale.md`: why Artemis and not upstream, why applicationId and not namespace. Read before proposing a new base or a namespace rename.
-- `docs/meow/upstream-sync.md`: dated upstream measurements, cherry-pick data, submodule history. Read when you plan a sync or a cherry-pick.
+- `docs/meow/fork-rationale.md`: why Artemis, why applicationId not namespace. Read before proposing a new base or a namespace rename.
+- `docs/meow/upstream-sync.md`: dated upstream measurements, cherry-pick data, submodule history. Read when you plan a sync or pick.
 - `docs/meow/testing.md` and `android_test_setup.md`: inherited suite, known gaps, test conventions. Read when you add tests or touch test config.
 - `docs/meow/TOUCHPOINTS.md`: the registry of upstream edits. Read before editing an upstream file.
 
@@ -37,15 +36,15 @@ first that works:
 3. One-line hook in an upstream file that calls into `meow/`. Nothing more.
 4. Multi-line upstream edit: needs a `MEOW-TOUCH` marker (section 3) and a PR rationale.
 
-Forbidden without explicit human sign-off: renaming upstream symbols, files or namespaces;
+Forbidden without human sign-off: renaming upstream symbols, files or namespaces;
 reformatting upstream files; changing an upstream signature; drive-by cleanups.
 
-Never touch the `moonlight-common-c` submodule
-(`app/src/main/jni/moonlight-core/moonlight-common-c`; protocol core, RTSP, FEC, crypto). If you think you need a protocol change, show that no Java-layer route exists, then
-escalate. The one approved exception is the viewport/cursor/receiver-report messages on the
-`meow` branch (history in `docs/meow/upstream-sync.md`). The submodule is
-`meowerse/moonmeow-common-c`, branch `meow`; its own rules are in that repo's CLAUDE.md.
-A change there needs a pin bump here.
+Never touch the `moonlight-common-c` submodule (protocol core, at
+`app/src/main/jni/moonlight-core/moonlight-common-c`). If you think you need a protocol
+change, show that no Java-layer route exists, then escalate. The one approved exception is
+the viewport/cursor/receiver-report messages on branch `meow` of
+`meowerse/moonmeow-common-c` (history in `docs/meow/upstream-sync.md`; its own rules are
+in that repo's CLAUDE.md). A change there needs a pin bump here.
 
 ## 3. Touch-point registry
 
@@ -59,9 +58,9 @@ Every marker is recorded in `docs/meow/TOUCHPOINTS.md`. Before each sync run
 welded into upstream code. Files outside `app/src` (for example `proguard-rules.pro`) are
 recorded in the registry without the token, so the grep stays exact.
 
-Test files are out of scope: repairing an inherited test that upstream drift broke moves it
-toward upstream, so fix it in place, explain the cause in the commit, no marker. A test edited
-for one of our features does get a marker.
+Repairing an inherited test that upstream drift broke needs no marker (it moves toward
+upstream): fix in place, explain the cause in the commit. A test edited for one of our
+features does get a marker.
 
 ## 4. Syncing with upstream
 
@@ -74,17 +73,15 @@ Monthly at minimum.
   candidate with `git show <sha> | git apply --check -` (add `--3way`). `--check` is
   useless for binary or submodule content: find out why it failed before calling a commit
   unportable.
-- Never `--ours`/`--theirs`, never `-X ours/theirs`. Read both sides of every hunk. If a
-  side's intent is unclear, stop and ask a human. Delete-versus-edit and rename conflicts
-  lose content most often.
+- Never `--ours`/`--theirs` or `-X ours/theirs`. Read both sides of every hunk; if a side's
+  intent is unclear, stop and ask a human. Delete-versus-edit and renames lose content most.
 - Loss check after resolving: `git log --oneline backup/sync-<date>..HEAD` (our commits are
   present) and `git grep -nE '^(<<<<<<<|=======|>>>>>>>)'` (no markers). A merge resolution
   is new, unreviewed code: run the gate.
-- CRLF trap: many Java and resource files are CRLF (for example `ControllerHandler.java`,
-  `KeyboardTranslator.java`, non-English `strings.xml`), upstream's are LF. A plain
-  cherry-pick then conflicts on every line. Check with
-  `git show HEAD:<path> | grep -c $'\r'`, convert the diff's hunk lines to CRLF and keep the
-  file CRLF. Never convert a file to LF to make a pick apply.
+- CRLF trap: many Java and resource files are CRLF (`ControllerHandler.java`,
+  `KeyboardTranslator.java`, non-English `strings.xml`), upstream's are LF, so a plain
+  cherry-pick conflicts on every line. Check `git show HEAD:<path> | grep -c $'\r'`, convert
+  the diff's hunks to CRLF, keep the file CRLF. Never convert a file to LF to make a pick apply.
 - Submodule: the sync is two steps. After the app merge, in the submodule:
   `git fetch real` (remote `real` = `moonlight-stream/moonlight-common-c`, add if absent),
   `git checkout meow`, `git merge real/master`. Never rebase `meow` or force-push it (the
@@ -94,13 +91,18 @@ Monthly at minimum.
 
 ## 5. Testing
 
-- Every class in `meow/` ships with unit tests. Every bug fix starts with a failing test.
-- Extract logic from Activities and Views into plain classes so it is testable.
-- Never delete a failing inherited test to get green.
-- Run Gradle on JDK 21 (CI does): Robolectric needs it for SDK 36/37. The app still
+1. Every class in `meow/` ships with unit tests.
+2. Every bug fix starts with a failing test.
+3. Extract logic from Activities and Views into plain classes so it is testable.
+4. Anything touching the decoder or surface needs an instrumented test (they break per
+   device; JVM tests miss them). That means creating `app/src/androidTest`, which does not
+   exist yet.
+5. Runtime verification is mandatory for UI changes (below).
+
+Never delete a failing inherited test to get green. Run Gradle on JDK 21 (CI does): Robolectric needs it for SDK 36/37. The app still
   compiles to Java 17 bytecode.
-- There is no `app/src/androidTest`. Decoder- and surface-specific behaviour is verified
-  only on a device, so runtime verification is mandatory for UI changes:
+
+Runtime check:
 
 ```bash
 ./gradlew assembleNonRoot_gameRelease
@@ -109,9 +111,8 @@ adb logcat -c && adb shell am start -n meow.alxnko.moonmeow/com.limelight.PcView
 sleep 5 && adb logcat -b crash -d      # must be empty
 ```
 
-A green build and a running app are different claims; this repo shipped a green build that
-crashed on launch. `robolectric.properties` at the repo root is not on the test classpath
-and does nothing (details in `docs/meow/testing.md`).
+A green build is not a running app: this repo shipped one that crashed on launch.
+`robolectric.properties` at the repo root is not on the test classpath and does nothing.
 
 ## 6. The gate: run before every push
 
@@ -130,7 +131,7 @@ failed on 12 dead strings, which were deleted).
 
 The release keystore and `keystore.properties` live outside git (`.gitignore` covers
 `keystore.properties`, `*.jks`, `local.properties`). Never commit them, and CI fails if they
-are tracked. Back the keystore up off-machine: Android needs the same key to update an
+are tracked. Back up both off-machine: Android needs the same key to update an
 installed app, and losing it means every user uninstalls and loses settings and paired
 hosts. Check before any commit that adds build files.
 
@@ -143,7 +144,6 @@ hosts. Check before any commit that adds build files.
 
 ## 9. Working in parallel and reporting
 
-One feature per branch, each confined to its own `meow/` class. Two agents must not edit
-the same upstream file in a cycle: coordinate through `TOUCHPOINTS.md`. Rebase on the
-synced base before opening a PR. Report verified (ran it, output shown), assumed (not
-checked) and not done (and why); "should work" is not a status.
+One feature per branch, in its own `meow/` class. Two agents must not edit the same upstream
+file in a cycle (coordinate through `TOUCHPOINTS.md`). Rebase on the synced base before a PR.
+Report verified (output shown), assumed and not done (and why); "should work" is not a status.

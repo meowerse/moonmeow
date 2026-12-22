@@ -1255,7 +1255,7 @@ Pinned by `FreshInstallTouchModeTest`.
 ## Policy: back-ports from the ORIGINAL upstream
 
 *Added 2026-09-03 with the first batch of cherry-picks from
-`moonlight-stream/moonlight-android` (`CLAUDE.md` §1).*
+`moonlight-stream/moonlight-android` (`upstream-sync.md`).*
 
 §3 exists to list "the places a merge can hurt". A hunk restored verbatim from the
 original upstream into an upstream file does the opposite: it moves our copy of that
@@ -1327,7 +1327,7 @@ returns `Vibrator`.
 ### `MEOW-TOUCH(upstream-backport 5c0c2390)` — `res/values/strings.xml`
 
 *Added 2026-09-24.* Upstream's `local_network_rationale` begins "Moonlight requires ...".
-Our default `strings.xml` contains no other "Moonlight" (`CLAUDE.md` §1, Branding), so the
+Our default `strings.xml` contains no other "Moonlight" (`fork-rationale.md`, Branding), so the
 string says "Moonmeow". The name and the rest of the text are upstream's.
 
 **On a future merge:** keep "Moonmeow".
