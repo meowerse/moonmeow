@@ -75,8 +75,9 @@ Monthly at minimum.
   unportable.
 - Never `--ours`/`--theirs` or `-X ours/theirs`. Read both sides of every hunk; if a side's
   intent is unclear, stop and ask a human. Delete-versus-edit and renames lose content most.
-- Loss check after resolving: `git log --oneline backup/sync-<date>..HEAD` (our commits are
-  present) and `git grep -nE '^(<<<<<<<|=======|>>>>>>>)'` (no markers). A merge resolution
+- Loss check after committing the merge: `git log --oneline HEAD..backup/sync-<date>` must print
+  nothing (no commit of ours is missing), read `git diff backup/sync-<date>` for dropped lines,
+  and `git grep -nE '^(<<<<<<<|=======|>>>>>>>)'` (no markers). A merge resolution
   is new, unreviewed code: run the gate.
 - CRLF trap: many Java and resource files are CRLF (`ControllerHandler.java`,
   `KeyboardTranslator.java`, non-English `strings.xml`), upstream's are LF, so a plain
@@ -99,8 +100,8 @@ Monthly at minimum.
    exist yet.
 5. Runtime verification is mandatory for UI changes (below).
 
-Never delete a failing inherited test to get green. Run Gradle on JDK 21 (CI does): Robolectric needs it for SDK 36/37. The app still
-  compiles to Java 17 bytecode.
+Never delete a failing inherited test to get green. Run Gradle on JDK 21 (CI
+does): Robolectric needs it for SDK 36/37. The app still compiles to Java 17 bytecode.
 
 Runtime check:
 
